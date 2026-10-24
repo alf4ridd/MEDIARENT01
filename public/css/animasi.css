@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Lapisan UI peminjam: smooth scroll, animasi interaksi, dan responsif.
+   Dimuat oleh layouts/peminjam-sidebar.blade.php untuk SEMUA halaman peminjam.
+   Pasangan skrip: public/js/peminjam-ui.js
+   ========================================================================== */
+
+:root {
+    --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- 1. Smooth scroll ---------- */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;               /* ruang untuk header sticky */
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #B9C6E6 transparent;
+}
+html::-webkit-scrollbar, .sb::-webkit-scrollbar, .ui-tablewrap::-webkit-scrollbar { width: 8px; height: 8px; }
+html::-webkit-scrollbar-thumb, .ui-tablewrap::-webkit-scrollbar-thumb { background: #B9C6E6; border-radius: 99px; }
+html::-webkit-scrollbar-thumb:hover { background: #8FA6D8; }
+.sb::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .3); border-radius: 99px; }
+body .sb { scroll-behavior: smooth; overscroll-behavior: contain; }
+
+/* ---------- 2. Animasi masuk halaman ---------- */
+@keyframes uiFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uiDrop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes uiSpin { to { transform: rotate(360deg); } }
+@keyframes uiRip  { to { transform: scale(1); opacity: 0; } }
+
+body .sb-main { animation: uiFade .35s ease both; transition: opacity .16s ease; }
+body .sb-main.leaving { opacity: 0; }
+.sb-flash, .pg-alert { animation: uiDrop .4s var(--ease) both; }
+.sb-flash.is-leaving, .pg-alert.is-leaving {
+    opacity: 0; transform: translateY(-8px); max-height: 0 !important;
+    margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; overflow: hidden;
+    transition: all .45s var(--ease);
+}
+
+/* Muncul saat di-scroll (diatur oleh JS; tanpa JS konten tetap terlihat) */
+.js [data-reveal] {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
+    transition-delay: var(--d, 0ms);
+}
+.js [data-reveal].in { opacity: 1; transform: none; }
+
+/* ---------- 3. Interaksi: sidebar ---------- */
+body .sb nav a {
+    transition: background-color .18s ease, color .18s ease, transform .2s var(--ease), box-shadow .2s ease;
+}
+body .sb nav a svg { transition: transform .25s var(--ease); }
+@media (hover: hover) {
+    body .sb nav a:not(.on):hover { transform: translateX(4px); }
+    body .sb nav a:hover svg { transform: scale(1.14) rotate(-4deg); }
+}
+body .sb nav a:active { transform: scale(.98); }
+body .sb nav a.on { animation: uiFade .3s ease both; }
+.sb-tag { transition: transform .2s var(--ease); }
+body .sb nav a:hover .sb-tag { transform: scale(1.06); }
+
+/* Overlay & panel sidebar di layar kecil: memudar, bukan muncul tiba-tiba */
+body .sb-overlay {
+    display: block; opacity: 0; visibility: hidden;
+    transition: opacity .25s ease, visibility .25s;
+    backdrop-filter: blur(2px);
+}
+body .sb-overlay.show { opacity: 1; visibility: visible; }
+body .sb { transition: transform .3s var(--ease); }
+
+.sb-burger { transition: background-color .15s ease, transform .15s ease; }
+.sb-burger:active { transform: scale(.9); }
+.sb-ava { transition: transform .25s var(--ease), box-shadow .25s ease; }
+.sb-ava:hover { transform: scale(1.08); box-shadow: 0 0 0 4px #E8EEFC; }
+
+/* ---------- 4. Interaksi: kartu, tombol, form, tabel ---------- */
+@media (hover: hover) {
+    [data-lift] { transition: transform .28s var(--ease), box-shadow .28s ease, border-color .28s ease; }
+    [data-lift]:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 36px -20px rgba(27, 42, 75, .5);
+        border-color: #C3D1F2;
+    }
+    [class*="btn"]:not(:disabled):hover { transform: translateY(-1px); }
+}
+[class*="btn"], .sb-out, button[type="submit"] {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease,
+                box-shadow .2s ease, transform .15s var(--ease), opacity .2s ease;
+}
+[class*="btn"]:not(:disabled):active, .sb-out:active { transform: scale(.96); }
+
+/* Efek riak pada tombol */
+[data-rip] { overflow: hidden; }
+.rip {
+    position: absolute; border-radius: 50%; background: currentColor; opacity: .25;
+    transform: scale(0); pointer-events: none; animation: uiRip .6s ease-out forwards;
+}
+
+/* Tombol sedang memproses (setelah submit form) */
+.is-loading { pointer-events: none; opacity: .85; }
+.is-loading::after {
+    content: ""; display: inline-block; width: 15px; height: 15px; margin-left: 9px; vertical-align: -2px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: uiSpin .7s linear infinite;
+}
+
+.sb-content input, .sb-content select, .sb-content textarea {
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.sb-content tbody tr { transition: background-color .15s ease; }
+.sb-content tbody tr:hover { background: rgba(39, 96, 224, .05); }
+.sb-content a { transition: color .15s ease, opacity .15s ease; }
+
+/* Tabel yang lebar bisa digeser, halaman tidak ikut melebar */
+.ui-tablewrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ---------- 5. Header: bayangan saat scroll, bar progres, tombol ke atas ---------- */
+.sb-top { transition: box-shadow .25s ease, background-color .25s ease; }
+.sb-top.scrolled { box-shadow: 0 10px 28px -18px rgba(27, 42, 75, .55); }
+
+.ui-progress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 60;
+    transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
+    background: linear-gradient(90deg, #2760E0, #7AA2FF);
+}
+.ui-top {
+    position: fixed; right: 22px; bottom: 22px; z-index: 40;
+    width: 46px; height: 46px; border: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #2760E0, #1B43AE);
+    box-shadow: 0 12px 24px -10px rgba(27, 67, 174, .8);
+    opacity: 0; visibility: hidden; transform: translateY(14px) scale(.9);
+    transition: opacity .25s ease, transform .3s var(--ease), visibility .25s, box-shadow .2s;
+}
+.ui-top.show { opacity: 1; visibility: visible; transform: none; }
+.ui-top:hover { box-shadow: 0 16px 28px -10px rgba(27, 67, 174, .95); }
+.ui-top:active { transform: scale(.92); }
+.ui-top:focus-visible { outline: 2px solid #1B43AE; outline-offset: 3px; }
+.ui-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 6. Responsif ---------- */
+.sb-content img, .sb-content video, .sb-content iframe { max-width: 100%; height: auto; }
+.sb-content { overflow-wrap: break-word; }
+.sb-main { min-width: 0; }
+
+@media (max-width: 900px) {
+    body .sb { width: min(84vw, 290px); }
+    .sb-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .sb-content select, .sb-content textarea { font-size: 16px; }   /* cegah auto-zoom di iOS */
+    .sb nav a, .sb-out { min-height: 44px; }                       /* area sentuh nyaman */
+}
+@media (max-width: 600px) {
+    .ui-top { right: 14px; bottom: 14px; width: 42px; height: 42px; }
+    .sb-content { padding-left: 12px; padding-right: 12px; }
+}
+
+/* ---------- 7. Hormati pengguna yang memilih tanpa animasi ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+}
+
+/* ==========================================================================
+   Modal konfirmasi (pengganti confirm() bawaan browser)
+   Pakai: <form data-confirm="Pesan" data-confirm-title="Judul"
+                data-confirm-ok="Ya, hapus" data-confirm-tone="danger|warning|info"
+                data-confirm-icon="logout|trash|warning|help">
+   ========================================================================== */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes uiPulse { 0% { transform: scale(.85); opacity: .55; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes uiPop   { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.ui-modal {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+    background: rgba(12, 22, 48, .55); backdrop-filter: blur(5px);
+    opacity: 0; transition: opacity .22s ease;
+}
+.ui-modal[hidden] { display: none; }
+.ui-modal.open { opacity: 1; }
+
+.ui-modal-card {
+    width: min(420px, 100%); padding: 30px 26px 22px; text-align: center; color: #1B2A4B;
+    background: #fff; border-radius: 24px;
+    box-shadow: 0 30px 70px -20px rgba(8, 22, 70, .65), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+    opacity: 0; transform: translateY(24px) scale(.92);
+    transition: transform .38s var(--spring), opacity .22s ease;
+}
+.ui-modal.open .ui-modal-card { opacity: 1; transform: none; }
+
+.ui-modal-ic {
+    position: relative; width: 70px; height: 70px; margin: 0 auto 18px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--tone); background: var(--tone-bg);
+}
+.ui-modal-ic::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 2px solid var(--tone); opacity: 0; animation: uiPulse 1.9s ease-out infinite;
+}
+.ui-modal-ic svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-modal.open .ui-modal-ic svg { animation: uiPop .5s var(--spring) .12s both; }
+
+.ui-modal-title { margin: 0 0 8px; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+.ui-modal-msg { margin: 0; color: #5F6E8C; font-size: .93rem; line-height: 1.65; }
+.ui-modal-act { display: flex; gap: 10px; margin-top: 24px; }
+
+.ui-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center;
+    padding: 12px 16px; border: 1px solid transparent; border-radius: 14px;
+    font: inherit; font-weight: 700; font-size: .95rem; line-height: 1.2; cursor: pointer;
+}
+.ui-btn:focus-visible { outline: 2px solid var(--tone, #2760E0); outline-offset: 2px; }
+.ui-btn-ghost { background: #fff; color: #44537A; border-color: #D9E0EE; }
+.ui-btn-ghost:hover { background: #F1F5FD; }
+.ui-btn-pri { color: #fff; background: var(--tone); box-shadow: 0 12px 22px -12px var(--tone); }
+.ui-btn-pri:hover { filter: brightness(.92); }
+
+@media (max-width: 520px) {
+    .ui-modal { align-items: end; padding: 0; }
+    .ui-modal-card {
+        width: 100%; border-radius: 26px 26px 0 0; transform: translateY(100%);
+        padding-bottom: max(22px, env(safe-area-inset-bottom));
+        transition: transform .42s var(--ease), opacity .22s ease;
+    }
+}
