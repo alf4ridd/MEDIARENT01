@@ -1,26 +1,51 @@
 <?php
 
-// Kirim semua error PHP ke log Vercel
-$_ENV['LOG_CHANNEL'] = $_SERVER['LOG_CHANNEL'] = 'stderr';
-putenv('LOG_CHANNEL=stderr');
+use Illuminate\Http\Request;
 
-register_shutdown_function(function () {
-    $e = error_get_last();
-    if ($e) {
-        file_put_contents('php://stderr', "DEBUG-FATAL: {$e['message']} @ {$e['file']}:{$e['line']}\n");
+define('LARAVEL_START', microtime(true));
+
+function nilai($k) {
+    return getenv($k) ?: ($_ENV[$k] ?? $_SERVER[$k] ?? '');
+}
+
+function aman($teks) {
+    foreach (['DB_PASSWORD', 'APP_KEY'] as $k) {
+        if (nilai($k)) $teks = str_replace(nilai($k), '***', $teks);
     }
-});
+    return $teks;
+}
+
+$cek = ($_GET['cek'] ?? '') === 'mediarent123';
+
+if ($cek) {
+    header('Content-Type: text/plain');
+    echo 'PHP: '.PHP_VERSION."\n";
+    echo 'pdo_pgsql: '.(extension_loaded('pdo_pgsql') ? 'ada' : 'TIDAK ADA')."\n";
+    echo 'vendor: '.(file_exists(__DIR__.'/../vendor/autoload.php') ? 'ada' : 'TIDAK ADA')."\n";
+    echo 'manifest: '.(file_exists(__DIR__.'/../public/build/manifest.json') ? 'ada' : 'TIDAK ADA')."\n";
+    foreach (['APP_KEY', 'DB_CONNECTION', 'DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'VIEW_COMPILED_PATH'] as $k) {
+        echo $k.': '.(nilai($k) ? 'terisi' : 'KOSONG')."\n";
+    }
+}
 
 try {
-    define('LARAVEL_START', microtime(true));
-
     require __DIR__.'/../vendor/autoload.php';
+    $app = require __DIR__.'/../bootstrap/app.php';
 
-    $app = require_once __DIR__.'/../bootstrap/app.php';
+    if (! $cek) {
+        $app->handleRequest(Request::capture());
+        return;
+    }
 
-    $app->handleRequest(Illuminate\Http\Request::capture());
+    $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+    $response = $kernel->handle(Request::create('/', 'GET'));
+    echo 'Status halaman: '.$response->getStatusCode()."\n";
+
+    if (! empty($response->exception)) {
+        $e = $response->exception;
+        echo aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine())."\n";
+    }
 } catch (Throwable $e) {
     http_response_code(500);
-    file_put_contents('php://stderr', "DEBUG-ERROR: {$e->getMessage()} @ {$e->getFile()}:{$e->getLine()}\n");
-    echo 'Error, cek log.';
+    echo $cek ? aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine()) : 'Server error';
 }
