@@ -14,6 +14,8 @@ $bawaan = [
     'APP_SERVICES_CACHE' => '/tmp/services.php',
     'LOG_CHANNEL' => 'stderr',
     'SESSION_DRIVER' => 'cookie',
+    'CACHE_STORE' => 'database',
+    'CACHE_DRIVER' => 'database',
 ];
 
 foreach ($bawaan as $k => $v) {
