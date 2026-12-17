@@ -1,5 +1,4 @@
 @php
-    // Badge: jumlah pengajuan menunggu & peminjaman terlambat
     $ptMenunggu = \Illuminate\Support\Facades\DB::table('peminjaman')->where('status', 'menunggu')->count();
     $ptTerlambat = \Illuminate\Support\Facades\DB::table('peminjaman')
         ->where('status', 'disetujui')
@@ -24,13 +23,17 @@
     ];
 @endphp
 
-<aside class="pt-sidebar" id="ptSidebar">
+<aside class="pt-sidebar" id="ptSidebar" aria-label="Menu panel petugas">
     <div class="pt-brand">
         <span class="pt-brand-logo">M</span>
         <div>
             <div class="pt-brand-name">MediaRent</div>
             <div class="pt-brand-sub">Panel Petugas</div>
         </div>
+        <button type="button" class="pt-side-close" aria-label="Tutup menu"
+                onclick="document.getElementById('ptSidebar').classList.remove('is-open')">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
     </div>
 
     <nav class="pt-nav">
@@ -38,13 +41,14 @@
         @foreach ($menu as [$rute, $pola, $label, $ikon, $warna, $badge, $merah])
             <a href="{{ route($rute) }}"
                style="--c: {{ $warna }}"
-               class="pt-nav-item {{ request()->routeIs($pola) ? 'is-active' : '' }}">
+               class="pt-nav-item {{ request()->routeIs($pola) ? 'is-active' : '' }}"
+               @if (request()->routeIs($pola)) aria-current="page" @endif>
                 <span class="pt-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ikon }}"/></svg>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ikon }}"/></svg>
                 </span>
-                <span>{{ $label }}</span>
+                <span class="pt-nav-text">{{ $label }}</span>
                 @if ($badge)
-                    <em class="pt-badge {{ $merah ? 'pt-badge-red' : '' }}">{{ $badge }}</em>
+                    <em class="pt-badge {{ $merah ? 'pt-badge-red' : '' }}">{{ $badge > 99 ? '99+' : $badge }}</em>
                 @endif
             </a>
         @endforeach
@@ -53,11 +57,12 @@
         @foreach ($tambahan as [$rute, $pola, $label, $ikon, $warna])
             <a href="{{ route($rute) }}"
                style="--c: {{ $warna }}"
-               class="pt-nav-item {{ request()->routeIs($pola) ? 'is-active' : '' }}">
+               class="pt-nav-item {{ request()->routeIs($pola) ? 'is-active' : '' }}"
+               @if (request()->routeIs($pola)) aria-current="page" @endif>
                 <span class="pt-ico">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ikon }}"/></svg>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $ikon }}"/></svg>
                 </span>
-                <span>{{ $label }}</span>
+                <span class="pt-nav-text">{{ $label }}</span>
             </a>
         @endforeach
     </nav>
@@ -66,9 +71,9 @@
         @csrf
         <button type="submit" class="pt-nav-item" style="--c: #f43f5e">
             <span class="pt-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>
             </span>
-            <span>Keluar</span>
+            <span class="pt-nav-text">Keluar</span>
         </button>
     </form>
 </aside>

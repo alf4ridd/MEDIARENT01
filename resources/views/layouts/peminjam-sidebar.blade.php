@@ -44,18 +44,18 @@
     ];
     // Warna chip ikon per fitur: [warna terang, warna gelap]
     $warna = [
-        'home'   => ['#38BDF8', '#0284C7'],   // Dashboard: biru langit
-        'grid'   => ['#A78BFA', '#7C3AED'],   // Katalog alat: ungu
-        'plus'   => ['#34D399', '#059669'],   // Ajukan peminjaman: hijau
-        'undo'   => ['#F87171', '#DC2626'],   // Pengembalian: merah
-        'clock'  => ['#FBBF24', '#D97706'],   // Riwayat: kuning
-        'shield' => ['#2DD4BF', '#0D9488'],   // Verifikasi akun: tosca
-        'user'   => ['#F472B6', '#DB2777'],   // Profil saya: merah muda
-        'gear'   => ['#FB923C', '#EA580C'],   // Pengaturan akun: oranye
-        'help'   => ['#818CF8', '#4F46E5'],   // Pusat bantuan: indigo
+        'home'   => ['#38BDF8', '#0284C7'],
+        'grid'   => ['#A78BFA', '#7C3AED'],
+        'plus'   => ['#34D399', '#059669'],
+        'undo'   => ['#F87171', '#DC2626'],
+        'clock'  => ['#FBBF24', '#D97706'],
+        'shield' => ['#2DD4BF', '#0D9488'],
+        'user'   => ['#F472B6', '#DB2777'],
+        'gear'   => ['#FB923C', '#EA580C'],
+        'help'   => ['#818CF8', '#4F46E5'],
     ];
     $chip = fn ($n) => '--c1:' . $warna[$n][0] . ';--c2:' . $warna[$n][1];
-    $svg = fn ($n) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ikon[$n] . '</svg>';
+    $svg = fn ($n) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' . $ikon[$n] . '</svg>';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -91,19 +91,39 @@
     </script>
 
     <style>
-        :root { --sb-ink:#1B2A4B; --sb-muted:#5F6E8C; --sb-line:#D9E0EE; --sb-w:284px; }
+        :root { --sb-ink:#1B2A4B; --sb-muted:#5F6E8C; --sb-line:#D9E0EE; --sb-w:284px; --ease:cubic-bezier(.2,.7,.2,1); }
         * { box-sizing:border-box; }
-        body { margin:0; background:#F4F7FD; color:var(--sb-ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif; line-height:1.55; }
+
+        /* ===== LATAR PREMIUM BLUE (di body, membentang penuh sampai ke belakang sidebar) ===== */
+        body {
+            margin:0; min-height:100vh; color:var(--sb-ink);
+            font-family:'Plus Jakarta Sans', system-ui, sans-serif; line-height:1.55;
+            background-color:#C4DAFF;
+            background-image:
+                radial-gradient(1000px 700px at 100% 0%, rgba(37,99,235,.55), transparent 62%),
+                radial-gradient(900px 750px at 0% 100%, rgba(29,78,216,.52), transparent 62%),
+                radial-gradient(700px 520px at 55% 50%, rgba(96,165,250,.42), transparent 70%),
+                linear-gradient(180deg, #C2D9FF 0%, #E6F0FF 45%, #AFCBFF 100%);
+            background-attachment:fixed;
+        }
         body.sb-lock { overflow:hidden; }
 
-        /* ===== Sidebar biru ===== */
-        .sb { position:fixed; inset:0 auto 0 0; width:var(--sb-w); display:flex; flex-direction:column; padding:22px 14px; background:linear-gradient(180deg,#2760E0 0%,#1B43AE 55%,#16358C 100%); color:#fff; z-index:30; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent; transition:transform .3s ease, visibility .3s ease, box-shadow .3s ease; }
-        .sb-brand { display:flex; gap:12px; align-items:center; padding:4px 8px 20px; font-weight:700; font-size:1rem; line-height:1.25; }
-        .sb-mark { width:44px; height:44px; flex:none; border-radius:11px; display:grid; place-items:center; background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); }
-        .sb-label { padding:14px 14px 8px; font-size:.76rem; font-weight:700; letter-spacing:.07em; color:rgba(255,255,255,.62); }
-        .sb nav a { display:flex; align-items:center; gap:13px; padding:7px 12px 7px 8px; margin-bottom:4px; border-radius:14px; color:rgba(255,255,255,.94); text-decoration:none; font-size:.97rem; font-weight:500; white-space:nowrap; }
-        .sb nav a:hover { background:rgba(255,255,255,.14); color:#fff; }
-        .sb nav a.on { background:#fff; color:#1B43AE; font-weight:600; box-shadow:0 6px 16px rgba(8,22,70,.28); }
+        /* ===== Sidebar biru: kaca buram (blur), latar belakang jadi fokus ===== */
+        .sb {
+            position:fixed; inset:0 auto 0 0; width:var(--sb-w); display:flex; flex-direction:column; padding:22px 14px;
+            background:linear-gradient(180deg, rgba(30,80,210,.42) 0%, rgba(22,60,160,.52) 55%, rgba(14,40,120,.64) 100%);
+            -webkit-backdrop-filter:blur(8px) saturate(1.9); backdrop-filter:blur(8px) saturate(1.9);
+            border-right:1px solid rgba(255,255,255,.4);
+            box-shadow:inset -1px 0 0 rgba(255,255,255,.12), 18px 0 50px rgba(30,64,175,.18);
+            color:#fff; z-index:30; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent;
+            transition:transform .3s ease, visibility .3s ease, box-shadow .3s ease;
+        }
+        .sb-brand { display:flex; gap:12px; align-items:center; padding:4px 8px 20px; font-weight:700; font-size:1rem; line-height:1.25; text-shadow:0 1px 8px rgba(8,22,70,.35); }
+        .sb-mark { width:44px; height:44px; flex:none; border-radius:11px; display:grid; place-items:center; background:rgba(255,255,255,.2); box-shadow:inset 0 0 0 1px rgba(255,255,255,.32); }
+        .sb-label { padding:14px 14px 8px; font-size:.76rem; font-weight:700; letter-spacing:.07em; color:rgba(255,255,255,.88); text-shadow:0 1px 6px rgba(8,22,70,.5); }
+        .sb nav a { display:flex; align-items:center; gap:13px; padding:7px 12px 7px 8px; margin-bottom:4px; border-radius:14px; color:rgba(255,255,255,.96); text-decoration:none; font-size:.97rem; font-weight:500; white-space:nowrap; text-shadow:0 1px 6px rgba(8,22,70,.5); transition:background-color .2s ease; }
+        .sb nav a:hover { background:rgba(255,255,255,.18); color:#fff; }
+        .sb nav a.on { background:rgba(255,255,255,.96); color:#1B43AE; font-weight:600; text-shadow:none; box-shadow:0 6px 16px rgba(8,22,70,.28); }
         .sb nav a:focus-visible, .sb-out:focus-visible { outline:2px solid #fff; outline-offset:2px; }
         .sb svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
         .sb-ic { width:38px; height:38px; flex:none; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 6px 14px -6px rgba(5,15,50,.6), inset 0 1px 0 rgba(255,255,255,.4); transition:transform .2s ease, box-shadow .2s ease; }
@@ -115,25 +135,41 @@
         .sb-lock-i svg { width:15px; height:15px; }
         .sb-tag { flex:none; margin-left:auto; padding:3px 10px; border-radius:999px; font-size:.72rem; font-weight:700; }
         .sb-foot { margin-top:auto; padding-top:18px; }
-        .sb-out { width:100%; display:flex; gap:10px; align-items:center; justify-content:center; border:0; border-radius:14px; padding:13px; background:rgba(255,255,255,.14); color:#fff; font:inherit; font-weight:600; font-size:.97rem; cursor:pointer; transition:background-color .15s; }
+        .sb-out { width:100%; display:flex; gap:10px; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.2); border-radius:14px; padding:13px; background:rgba(255,255,255,.16); color:#fff; font:inherit; font-weight:600; font-size:.97rem; cursor:pointer; transition:background-color .15s; }
         .sb-out:hover, .sb-out:active { background:#E5372B; }
-        .sb-ver { margin-top:12px; text-align:center; font-size:.76rem; color:rgba(255,255,255,.6); }
+        .sb-ver { margin-top:12px; text-align:center; font-size:.76rem; color:rgba(255,255,255,.85); text-shadow:0 1px 6px rgba(8,22,70,.5); }
         .sb-overlay { position:fixed; inset:0; background:rgba(15,25,50,.45); z-index:25; display:none; }
         .sb-overlay.show { display:block; }
 
-        /* ===== Konten ===== */
-        .sb-main { margin-left:var(--sb-w); min-width:0; min-height:100vh; background:radial-gradient(1100px 480px at 90% -8%, #e2eaff 0%, transparent 62%), #F4F7FD; transition:margin-left .3s ease; }
-        .sb-top { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px; padding:12px 24px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--sb-line); }
+        /* ===== Konten (transparan, latar ada di body) ===== */
+        .sb-main, .sb-main.pj-body {
+            position:relative; isolation:isolate; margin-left:var(--sb-w); min-width:0; min-height:100vh;
+            background:transparent !important; background-image:none !important;
+            transition:margin-left .3s ease;
+        }
+        /* Lapisan dekorasi membentang di seluruh layar, jadi bentuk kaca juga ada di belakang sidebar */
+        .sb-bgfx { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .sb-bgfx::after { content:''; position:absolute; inset:0; background-image:radial-gradient(rgba(29,78,216,.42) 1.3px, transparent 1.7px); background-size:24px 24px; -webkit-mask-image:linear-gradient(180deg,#000,transparent 75%); mask-image:linear-gradient(180deg,#000,transparent 75%); }
+        .sb-bgfx i { position:absolute; display:block; background:linear-gradient(145deg, rgba(96,165,250,.95), rgba(37,99,235,.70) 55%, rgba(29,78,216,.55)); border:1.5px solid rgba(255,255,255,.9); box-shadow:inset 10px 10px 30px rgba(255,255,255,.75), inset -18px -20px 46px rgba(30,58,138,.5), 0 30px 60px rgba(30,64,175,.32); animation:sbFloat 14s ease-in-out infinite alternate; }
+        .sb-bgfx i:nth-child(1) { right:-120px; top:90px; width:300px; height:360px; border-radius:46% 54% 58% 42% / 52% 40% 60% 48%; transform:rotate(24deg); }
+        .sb-bgfx i:nth-child(2) { left:-70px; bottom:-150px; width:340px; height:300px; border-radius:52% 48% 40% 60% / 46% 58% 42% 54%; transform:rotate(-16deg); animation-duration:18s; }
+        .sb-bgfx i:nth-child(3) { right:9%; bottom:-130px; width:220px; height:240px; border-radius:50% 50% 44% 56% / 48% 60% 40% 52%; transform:rotate(30deg); opacity:.8; animation-duration:16s; }
+        /* Dua bentuk ini sengaja ditaruh di belakang sidebar supaya efek blur kaca terlihat */
+        .sb-bgfx i:nth-child(4) { left:30px; top:130px; width:230px; height:260px; border-radius:48% 52% 44% 56% / 50% 44% 56% 50%; transform:rotate(-22deg); animation-duration:20s; }
+        .sb-bgfx i:nth-child(5) { left:120px; top:52%; width:190px; height:210px; border-radius:54% 46% 52% 48% / 44% 56% 44% 56%; transform:rotate(18deg); opacity:.85; animation-duration:17s; }
+        @keyframes sbFloat { from { translate:0 0; } to { translate:0 -22px; } }
+
+        .sb-top { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px; padding:12px 24px; background:rgba(255,255,255,.74); -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3); border-bottom:1px solid rgba(220,231,248,.95); box-shadow:0 8px 24px rgba(37,99,235,.06); }
         .sb-burger { display:grid; flex:none; width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:var(--sb-ink); place-items:center; cursor:pointer; transition:background-color .2s ease, transform .15s ease; }
         .sb-burger:hover { background:#E8EEFC; }
         .sb-burger:active { transform:scale(.92); }
         .sb-burger:focus-visible { outline:2px solid #2760E0; outline-offset:2px; }
         .sb-burger svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-        .sb-title { font-weight:700; font-size:1rem; }
-        .sb-me { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:.85rem; }
+        .sb-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; font-size:1rem; }
+        .sb-me { margin-left:auto; flex:none; display:flex; align-items:center; gap:10px; font-size:.85rem; }
         .sb-me small { display:block; color:var(--sb-muted); font-size:.74rem; }
-        .sb-ava { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#E8EEFC; color:#1B43AE; font-weight:700; }
-        .sb-content { width:100%; max-width:1320px; margin:0 auto; padding:24px; transition:max-width .3s ease; }
+        .sb-ava { width:36px; height:36px; flex:none; border-radius:50%; display:grid; place-items:center; background:linear-gradient(145deg,#E8EEFC,#D6E4FF); color:#1B43AE; font-weight:700; box-shadow:0 0 0 2px #fff, 0 6px 14px rgba(37,99,235,.18); }
+        .sb-content { position:relative; z-index:1; width:100%; max-width:1320px; margin:0 auto; padding:24px; transition:max-width .3s ease; }
         .sb-flash { margin:0 0 16px; padding:12px 14px; border-radius:12px; font-size:.9rem; }
         .sb-flash.ok { background:#DFF5E9; color:#0D7A45; }
         .sb-flash.bad { background:#FDE4E1; color:#B42318; }
@@ -152,11 +188,15 @@
             html.sb-collapsed .sb-content { max-width:1560px; }
         }
 
-        /* ===== Tablet & HP: sidebar menjadi laci ===== */
+        /* ===== Tablet & HP: sidebar menjadi laci =====
+           PERBAIKAN: ".sb-main.pj-body" (2 class) sebelumnya mengalahkan ".sb-main" (1 class),
+           sehingga margin-left 284px tetap ada di HP dan konten bergeser ke kanan. */
         @media (max-width:900px) {
             .sb { transform:translateX(-100%); visibility:hidden; box-shadow:0 0 40px rgba(8,22,70,.35); }
             .sb.open { transform:none; visibility:visible; }
-            .sb-main { margin-left:0; }
+            .sb-main, .sb-main.pj-body { margin-left:0; }
+            .sb-bgfx i:nth-child(1) { width:200px; height:240px; right:-100px; }
+            .sb-bgfx i:nth-child(4), .sb-bgfx i:nth-child(5) { display:none; }
             .sb-top { padding:10px 14px; }
             .sb-content { padding:16px 14px; }
             .sb-me div { display:none; }
@@ -166,9 +206,53 @@
             .sb { width:min(86vw, var(--sb-w)); }
             .sb-content { padding:12px 10px; }
         }
-        @media (prefers-reduced-motion:reduce) { .sb, .sb-main, .sb-content { transition:none; } }
+        /* Browser tanpa dukungan blur: sidebar dibuat lebih pekat agar teks tetap terbaca */
+        @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+            .sb { background:linear-gradient(180deg,#2760E0 0%,#1B43AE 55%,#16358C 100%); }
+        }
+        @media (prefers-reduced-motion:reduce) { .sb, .sb-main, .sb-content { transition:none; } .sb-bgfx i { animation:none; } }
     </style>
     @stack('styles')
+
+    {{-- PERBAIKAN TAMPILAN HP/TABLET (dimuat paling akhir) --}}
+    <link rel="stylesheet" href="{{ asset('css/mobile-fix.css') }}?v={{ file_exists(public_path('css/mobile-fix.css')) ? filemtime(public_path('css/mobile-fix.css')) : 1 }}">
+
+    {{-- =====================================================================
+         PENGAMAN LAYOUT HP (tertanam di sini, tidak butuh file lain)
+         Tujuan: konten TIDAK PERNAH lebih lebar dari layar. Penyebab umum:
+         grid/flex yang menolak menyusut (min-width:auto), tabel lebar, kalender,
+         dan baris judul yang tidak boleh turun baris.
+         Aturan memakai :where() (kekhususan 0) supaya CSS halaman tetap menang
+         bila memang sengaja mengatur ukuran.
+         ===================================================================== --}}
+    <style id="guard-hp">
+        @media (max-width:900px) {
+            /* 1. Kunci lebar halaman. overflow-x pada body saja (bukan html) agar header sticky tetap jalan. */
+            body { overflow-x:hidden; }
+            .sb-main { width:100%; max-width:100%; overflow-x:clip; }
+            .sb-content { width:100%; max-width:100%; overflow-x:clip; overflow-wrap:break-word; }
+
+            /* 2. Inilah penyebab utama kartu/banner "terdorong" keluar layar:
+                  item grid/flex tidak mau lebih sempit dari isinya. Izinkan menyusut. */
+            .sb-content :where(div, section, article, aside, form, header, main, ul, ol, li, fieldset):not([class*="ico"]):not([class*="icon"]):not([class*="avatar"]):not([class*="thumb"]):not([class*="dot"]):not([class*="chip"]) { min-width:0; }
+
+            /* 3. Media tidak boleh melebihi wadah */
+            .sb-content :where(img, video, canvas, iframe) { max-width:100%; }
+            .sb-content :where(img, video) { height:auto; }
+
+            /* 4. Tabel lebar bisa digeser ke samping di dalam kartunya, bukan melebarkan halaman */
+            .sb-content :where(table) { display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+            .sb-content :where(pre, code) { max-width:100%; overflow-x:auto; }
+
+            /* 5. Baris judul/aksi/filter boleh turun baris di layar sempit */
+            .sb-content :where([class*="head"], [class*="toolbar"], [class*="actions"], [class*="filter"], [class*="meta"], [class*="tabs"], [class*="chips"], [class*="top"]) { flex-wrap:wrap; }
+
+            /* 6. Kolom isian 16px agar iOS/Android tidak memperbesar halaman saat diketuk */
+            .sb-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+            .sb-content select,
+            .sb-content textarea { font-size:16px; max-width:100%; }
+        }
+    </style>
 </head>
 <body>
 
@@ -225,6 +309,9 @@
 
 {{-- pj-body di sini (bukan di <body>) supaya CSS lama tidak menggeser konten dua kali --}}
 <div class="sb-main pj-body">
+    {{-- Dekorasi latar premium (di belakang konten dan sidebar) --}}
+    <div class="sb-bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
     <header class="sb-top">
         <button class="sb-burger" id="sbBurger" type="button" aria-label="Buka atau tutup sidebar" title="Buka/tutup sidebar" aria-controls="sb" aria-expanded="true">
             {!! $svg('menu') !!}

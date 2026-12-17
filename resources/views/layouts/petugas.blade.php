@@ -12,14 +12,23 @@
     };
     $ptPesan = session('success') ?? session('status');
     $ptError = session('error');
-    $ptCss = public_path('css/petugas.css');
-    $ptJs  = public_path('js/petugas.js');
+    $ptCss    = public_path('css/petugas.css');
+    $ptJs     = public_path('js/petugas.js');
+    $ptMobCss = public_path('css/mobile-petugas.css');
+    $ptMobJs  = public_path('js/petugas-mobile.js');
+
+    // Peringatan hanya tampil saat APP_DEBUG=true, supaya tidak muncul di server produksi
+    $ptHilang = config('app.debug')
+        ? collect(['css/petugas.css', 'js/petugas.js', 'css/mobile-petugas.css', 'js/petugas-mobile.js'])
+            ->reject(fn ($p) => file_exists(public_path($p)))->values()
+        : collect();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#5b21b6">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') · Panel Petugas</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,8 +95,23 @@
         .pt-collapse-btn[hidden] { display: none; }
         .pt-collapse-btn svg { width: 18px; height: 18px; transition: transform .3s ease; }
         html.pt-collapsed .pt-collapse-btn svg { transform: rotate(180deg); }
+
+        /* Tombol tutup laci: hanya muncul di HP (diaktifkan oleh mobile-petugas.css) */
+        .pt-side-close { display: none; }
+
+        /* Pengaman bila SVG belum diberi ukuran dan CSS panel gagal dimuat */
+        :where(.pt-burger svg, .pt-side-close svg) { width: 22px; height: 22px; }
+
+        .pt-warn-files {
+            margin: 0 0 16px; padding: 12px 16px; border-radius: 12px;
+            background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-weight: 600; font-size: 13px;
+        }
+        .pt-warn-files code { background: #fee2e2; padding: 1px 6px; border-radius: 6px; }
     </style>
     @stack('head')
+
+    {{-- PERBAIKAN TAMPILAN HP/TABLET (dimuat paling akhir) --}}
+    <link rel="stylesheet" href="{{ asset('css/mobile-petugas.css') }}?v={{ file_exists($ptMobCss) ? filemtime($ptMobCss) : 1 }}">
 </head>
 <body class="pt-body" style="--pt-accent: {{ $ptAksen }}">
 
@@ -96,7 +120,7 @@
 
     <div class="pt-main">
         <header class="pt-topbar">
-            <button type="button" class="pt-burger" onclick="document.getElementById('ptSidebar').classList.toggle('is-open')" aria-label="Menu">
+            <button type="button" class="pt-burger" onclick="document.getElementById('ptSidebar').classList.toggle('is-open')" aria-label="Menu" aria-controls="ptSidebar" aria-expanded="false">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <button type="button" class="pt-collapse-btn" id="ptCollapse" aria-label="Buka atau tutup sidebar" title="Buka/tutup sidebar" aria-controls="ptSidebar">
@@ -113,22 +137,40 @@
         </header>
 
         <main class="pt-content">
+            @if ($ptHilang->isNotEmpty())
+                <div class="pt-warn-files" role="alert">
+                    File berikut belum ada di folder <code>public</code>, jadi tampilan atau fungsi panel bisa tidak lengkap:
+                    @foreach ($ptHilang as $f)<code>{{ $f }}</code>@if (! $loop->last), @endif @endforeach
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>
 
     {{-- Notifikasi modal dari flash session (success, status, error) --}}
     @if ($ptPesan || $ptError)
-        <div class="pt-modal" id="ptModal" role="dialog" aria-modal="true">
+        <div class="pt-modal" id="ptModal" role="dialog" aria-modal="true" aria-live="polite">
             <div class="pt-modal-box">
                 <div class="pt-modal-icon {{ $ptError ? 'is-error' : 'is-ok' }}">{{ $ptError ? '!' : '✓' }}</div>
                 <p>{{ $ptError ?? $ptPesan }}</p>
                 <button type="button" class="pt-btn pt-btn-primary" onclick="document.getElementById('ptModal').remove()">Tutup</button>
             </div>
         </div>
+        <script>
+            (function () {
+                var m = document.getElementById('ptModal');
+                if (!m) return;
+                // Klik area gelap atau tekan Esc untuk menutup
+                m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('ptModal')) m.remove(); });
+            })();
+        </script>
     @endif
 
     <script src="{{ asset('js/petugas.js') }}?v={{ file_exists($ptJs) ? filemtime($ptJs) : 1 }}" defer></script>
+    {{-- Penutup laci sidebar di HP (backdrop, Esc, klik menu, geser ke kiri) --}}
+    <script src="{{ asset('js/petugas-mobile.js') }}?v={{ file_exists($ptMobJs) ? filemtime($ptMobJs) : 1 }}" defer></script>
     @stack('scripts')
 
     <script>

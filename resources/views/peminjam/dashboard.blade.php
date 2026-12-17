@@ -38,6 +38,23 @@
     });
 @endphp
 
+{{-- Latar halaman diatur di layouts/peminjam-sidebar.blade.php. Di sini hanya gaya kartu. --}}
+<style>
+/* Kartu kaca buram (lebih putih supaya jelas terpisah dari latar biru) */
+.mr-card {
+    background: rgba(255,255,255,.90) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid #fff !important;
+    box-shadow: 0 16px 40px rgba(30,64,175,.16), inset 0 1px 0 #fff !important;
+    transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, border-color .3s;
+}
+.mr-stat:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(30,64,175,.26), inset 0 1px 0 #fff !important; border-color: #93C5FD !important; }
+.mr-banner { box-shadow: 0 26px 60px rgba(37,99,235,.28), 0 0 0 1px rgba(255,255,255,.8) !important; }
+.mr-tool { background: #fff; border: 1px solid #C7DAF7; transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, border-color .3s; }
+.mr-tool:hover { transform: translateY(-6px); border-color: #93B8F5; box-shadow: 0 18px 38px rgba(37,99,235,.18); }
+.mr-filter input, .mr-filter select { background: #fff; border-color: #C7DAF7; }
+</style>
+
 <section class="mr-banner" id="mrBanner" aria-roledescription="carousel" aria-label="Banner">
     <div class="mr-track" id="mrTrack">
         <div class="mr-slide">

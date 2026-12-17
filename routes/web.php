@@ -69,6 +69,17 @@ Route::view('/tentang-saya', 'tentang-saya')->name('tentang-saya');
 
 /*
 |--------------------------------------------------------------------------
+| Halaman legal (publik): Kebijakan Privasi dan Syarat & Ketentuan
+|--------------------------------------------------------------------------
+| View: resources/views/privacy.blade.php dan resources/views/terms.blade.php
+| Keduanya memakai layout resources/views/layouts/legal.blade.php
+| Dapat dibuka siapa saja, termasuk tamu maupun yang sudah login.
+*/
+Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
+Route::view('/syarat-ketentuan', 'terms')->name('terms');
+
+/*
+|--------------------------------------------------------------------------
 | Form Kontak di landing page (publik)
 |--------------------------------------------------------------------------
 | Maksimal 5 kiriman per menit per IP. Pesan masuk dibaca admin di

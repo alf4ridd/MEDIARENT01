@@ -106,7 +106,7 @@
     </div>
 </div>
 
-<div class="grid2">
+<div class="grid2 wide">
     <div class="card">
         <div class="card-head">
             <h2>Peminjaman 7 hari terakhir</h2>
@@ -131,7 +131,7 @@
                 {{-- Garis bantu dan angka sumbu Y --}}
                 @for ($k = 0; $k <= 5; $k++)
                     @php $yy = $py($k * $langkah); @endphp
-                    <line x1="{{ $kiri }}" x2="{{ $W - $kanan }}" y1="{{ $f($yy) }}" y2="{{ $f($yy) }}" stroke="#E1E8F5" stroke-width="1" @if ($k > 0) stroke-dasharray="3 4" @endif/>
+                    <line class="lc-grid" x1="{{ $kiri }}" x2="{{ $W - $kanan }}" y1="{{ $f($yy) }}" y2="{{ $f($yy) }}" stroke="#E1E8F5" stroke-width="1" @if ($k > 0) stroke-dasharray="3 4" @endif/>
                     <text x="{{ $kiri - 8 }}" y="{{ $f($yy + 3.5) }}" text-anchor="end" class="lc-t">{{ $k * $langkah }}</text>
                 @endfor
 
@@ -141,10 +141,10 @@
                 @endforeach
 
                 {{-- Area dan garis --}}
-                <path d="{{ $areaK }}" fill="url(#lcGradK)"/>
-                <path d="{{ $areaP }}" fill="url(#lcGradP)"/>
-                <path d="{{ $garisK }}" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="{{ $garisP }}" fill="none" stroke="#2F63D8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="lc-area" d="{{ $areaK }}" fill="url(#lcGradK)"/>
+                <path class="lc-area" d="{{ $areaP }}" fill="url(#lcGradP)"/>
+                <path class="lc-line" d="{{ $garisK }}" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="lc-line" d="{{ $garisP }}" fill="none" stroke="#2F63D8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 
                 {{-- Penanda saat kursor diarahkan --}}
                 <line id="lcGuide" y1="{{ $atas }}" y2="{{ $dasar }}" stroke="#9FB0D3" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
@@ -192,7 +192,7 @@
                             <small>{{ $p->alat->nama ?? '-' }} · {{ $p->jumlah }} unit · {{ $p->alat->kategori->nama ?? '-' }}</small>
                         </div>
                     </div>
-                    <small style="color:var(--muted)">{{ $p->periodeLabel() }}</small>
+                    <small class="when" style="color:var(--muted)">{{ $p->periodeLabel() }}</small>
                     <div class="actions">
                         <form method="POST" action="{{ route('admin.peminjaman.setujui', $p) }}">@csrf @method('PATCH')
                             <button class="btn btn-sm btn-ok" type="submit">Setujui</button>
@@ -227,20 +227,44 @@
 </div>
 
 <style>
-    .lc { position:relative; padding:4px 16px 0; }
-    .lc svg { display:block; width:100%; height:auto; overflow:visible; }
-    .lc-t { font-size:11px; fill:#6B7A99; font-family:inherit; }
-    .lc-today { fill:#2F63D8; font-weight:700; }
-    .lc-tip { position:absolute; top:8px; pointer-events:none; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.78rem; box-shadow:0 8px 22px rgba(15,25,50,.14); white-space:nowrap; transform:translateX(-50%); z-index:5; }
-    .lc-tip b { display:block; margin-bottom:4px; }
-    .lc-tip span { display:flex; align-items:center; gap:6px; color:#33415F; }
-    .lc-tip i { width:8px; height:8px; border-radius:50%; display:inline-block; }
-    .lc-legend { display:flex; justify-content:center; gap:22px; padding:10px 0 16px; font-size:.78rem; color:var(--muted); }
-    .lc-legend span { display:inline-flex; align-items:center; gap:7px; }
-    .lc-legend i { width:9px; height:9px; border-radius:50%; display:inline-block; }
-    .alert-msg { display:flex; align-items:center; gap:10px; padding:12px 16px; margin-bottom:16px; border-radius:12px; background:var(--blue-soft); color:var(--blue-dark); font-size:.9rem; font-weight:600; }
-    .alert-msg svg { width:18px; height:18px; flex:none; }
-    .alert-msg a { margin-left:auto; text-decoration:underline; }
+    @layer admin {
+        .grid2.wide { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+        @media (max-width:1000px) { .grid2.wide { grid-template-columns:minmax(0,1fr); } }
+
+        .lc { position:relative; padding:4px 16px 0; }
+        .lc svg { display:block; width:100%; height:auto; overflow:visible; }
+        .lc-t { font-size:11px; fill:#6B7A99; font-family:inherit; }
+        .lc-today { fill:#2F63D8; font-weight:700; }
+        .lc-tip { position:absolute; top:8px; pointer-events:none; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.78rem; box-shadow:0 8px 22px rgba(15,25,50,.14); white-space:nowrap; transform:translateX(-50%); z-index:5; transition:left .12s ease; }
+        .lc-tip:not([hidden]) { animation:tipIn .18s var(--ease); }
+        @keyframes tipIn { from { opacity:0; margin-top:6px; } to { opacity:1; margin-top:0; } }
+        .lc-tip b { display:block; margin-bottom:4px; }
+        .lc-tip span { display:flex; align-items:center; gap:6px; color:#33415F; }
+        .lc-tip i { width:8px; height:8px; border-radius:50%; display:inline-block; }
+        #lcGuide, #lcDotP, #lcDotK { transition:opacity .15s ease; }
+        .lc-legend { display:flex; justify-content:center; gap:22px; padding:10px 0 16px; font-size:.78rem; color:var(--muted); flex-wrap:wrap; }
+        .lc-legend span { display:inline-flex; align-items:center; gap:7px; transition:transform .2s var(--ease); }
+        .lc-legend span:hover { transform:translateY(-2px); }
+        .lc-legend i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+        .alert-msg { display:flex; align-items:center; gap:10px; padding:12px 16px; margin-bottom:16px; border-radius:12px; background:var(--blue-soft); color:var(--blue-dark); font-size:.9rem; font-weight:600; }
+        .alert-msg svg { width:18px; height:18px; flex:none; }
+        .alert-msg a { margin-left:auto; text-decoration:underline; }
+
+        /* HP: gambar grafik diperkecil ~0,5x, jadi teks, garis, dan titik diperbesar agar tetap terbaca */
+        @media (max-width:640px) {
+            .lc { padding:4px 0 0; }
+            .lc-t { font-size:21px; }
+            .lc-line { stroke-width:4.5px; }
+            .lc-grid { stroke-width:1.6px; }
+            #lcGuide { stroke-width:2px; }
+            #lcDotP, #lcDotK { r:8px; stroke-width:4px; }
+            .lc-tip { font-size:.74rem; padding:6px 10px; }
+            .avail .row { gap:8px; }
+            .item .when { flex:1 1 100%; }
+            .alert-late, .alert-msg { flex-wrap:wrap; }
+            .alert-late a, .alert-msg a { margin-left:0 !important; }
+        }
+    }
 </style>
 @endsection
 
@@ -294,6 +318,73 @@
     svg.addEventListener('pointermove', tampil);
     svg.addEventListener('pointerdown', tampil);
     svg.addEventListener('pointerleave', sembunyi);
+})();
+</script>
+
+<script>
+// Animasi dashboard: grafik digambar, angka berhitung naik, bar terisi
+(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+    // Grafik: garis digambar dari kiri ke kanan, area memudar masuk
+    const chart = document.getElementById('lineChart');
+    if (chart) {
+        chart.querySelectorAll('.lc-line').forEach(p => {
+            const len = p.getTotalLength ? Math.ceil(p.getTotalLength()) : 0;
+            if (!len) return;
+            p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+        });
+        chart.querySelectorAll('.lc-area').forEach(p => { p.style.opacity = 0; });
+        const gambar = () => {
+            chart.querySelectorAll('.lc-line').forEach((p, i) => {
+                p.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1) ' + (0.2 + i * 0.15) + 's';
+                p.style.strokeDashoffset = 0;
+            });
+            chart.querySelectorAll('.lc-area').forEach(p => {
+                p.style.transition = 'opacity 1.2s ease .6s';
+                p.style.opacity = 1;
+            });
+        };
+        const ioC = new IntersectionObserver(en => {
+            if (en.some(e => e.isIntersecting)) { ioC.disconnect(); gambar(); }
+        }, { threshold: 0.25 });
+        ioC.observe(chart);
+    }
+
+    // Angka kartu statistik berhitung naik dari 0
+    document.querySelectorAll('.stats .stat strong').forEach(el => {
+        const target = parseInt(el.textContent, 10);
+        if (!target) return;
+        el.textContent = '0';
+        const io = new IntersectionObserver(en => {
+            if (!en.some(e => e.isIntersecting)) return;
+            io.disconnect();
+            const t0 = performance.now(), dur = 1000;
+            const f = t => {
+                const p = Math.min((t - t0) / dur, 1);
+                el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(f);
+            };
+            requestAnimationFrame(f);
+        }, { threshold: 0.3 });
+        io.observe(el);
+    });
+
+    // Bar ketersediaan terisi dari kiri, berurutan
+    const bars = [...document.querySelectorAll('.avail .track i')];
+    if (bars.length) {
+        const lebar = bars.map(b => b.style.width);
+        bars.forEach(b => { b.style.width = '0'; });
+        const ioB = new IntersectionObserver(en => {
+            if (!en.some(e => e.isIntersecting)) return;
+            ioB.disconnect();
+            bars.forEach((b, i) => {
+                b.style.transition = 'width 1.1s cubic-bezier(.2,.7,.2,1) ' + (0.15 + i * 0.1) + 's';
+                b.style.width = lebar[i];
+            });
+        }, { threshold: 0.2 });
+        ioB.observe(bars[0].closest('.avail'));
+    }
 })();
 </script>
 @endpush

@@ -1,0 +1,85 @@
+/* =====================================================================
+   mobile-auth.css - Perbaikan HP & tablet untuk halaman LOGIN / REGISTER
+   Simpan di: public/css/mobile-auth.css
+   Dimuat PALING AKHIR di resources/views/layouts/auth.blade.php
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   0. PENGAMAN bila class Tailwind belum sampai ke HP
+      (misalnya "npm run dev" masih menyala dan public/hot mengarah ke localhost).
+      Memakai :where() supaya kekhususannya 0 dan class Tailwind tetap menang
+      saat CSS Tailwind berhasil dimuat.
+   --------------------------------------------------------------------- */
+:where(.auth-card svg, header svg, .secure-pill svg) { width: 1.25rem; height: 1.25rem; flex: none; }
+:where(.secure-pill svg) { width: 1rem; height: 1rem; }
+:where(.hidden) { display: none; }
+:where(body) { margin: 0; }
+:where(.auth-card h2) { margin: 1rem 0 0; }
+:where(.auth-card form) { margin-top: 1.5rem; }
+:where(.auth-card label) { display: block; margin-bottom: .5rem; }
+
+/* Panel kiri (gambar + ikon besar) tidak ditampilkan di HP/tablet */
+@media (max-width: 1023px) {
+    .panel { display: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   1. TABLET & HP (<= 1023px)
+   --------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    /* Latar lebih ringan supaya tidak patah-patah di HP */
+    .auth-bg .orb { filter: blur(60px); }
+    .auth-bg .orb-1 { width: 22rem; height: 22rem; top: -8rem; right: -8rem; }
+    .auth-bg .orb-2 { width: 18rem; height: 18rem; bottom: -8rem; right: -4rem; }
+    .auth-bg .orb-3 { width: 14rem; height: 14rem; }
+
+    /* Tinggi layar HP yang benar (tidak terpotong bilah alamat browser) */
+    main, main > section { min-height: 100vh; min-height: 100dvh; }
+
+    main > section { padding-left: 1.25rem; padding-right: 1.25rem; }
+    main > section > div { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+}
+
+/* ---------------------------------------------------------------------
+   2. HP (<= 640px)
+   --------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    /* Bagian atas: logo kiri, lencana "Akses aman" kanan, boleh turun baris */
+    main > section > header { flex-wrap: wrap; gap: .5rem .75rem; }
+    .secure-pill { font-size: .7rem; padding: .35rem .65rem; white-space: nowrap; }
+
+    .auth-card { width: 100%; padding: 1.75rem 1.25rem; border-radius: 1.5rem; }
+    .auth-card h2 { font-size: 1.65rem; line-height: 1.2; }
+    .auth-card p { overflow-wrap: anywhere; }
+
+    /* Font 16px supaya iOS tidak memperbesar halaman saat kolom diketuk */
+    .input { font-size: 16px; min-height: 48px; padding: .8rem 1rem; }
+    .btn-primary, .btn-google { font-size: 1rem; min-height: 50px; }
+
+    /* Tombol mata (tampilkan sandi) cukup besar untuk jari */
+    #toggle-password { min-width: 48px; justify-content: center; }
+
+    /* "Ingat saya" dan "Lupa kata sandi?" turun baris bila sempit */
+    .auth-card form .flex.items-center.justify-between { flex-wrap: wrap; gap: .6rem 1rem; }
+
+    .auth-card input[type="checkbox"] { width: 20px; height: 20px; }
+
+    footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* ---------------------------------------------------------------------
+   3. HP KECIL (<= 360px)
+   --------------------------------------------------------------------- */
+@media (max-width: 360px) {
+    main > section { padding-left: .9rem; padding-right: .9rem; }
+    .auth-card { padding: 1.5rem 1rem; }
+    .auth-card h2 { font-size: 1.45rem; }
+    .secure-pill svg { display: none; }
+}
+
+/* Layar landscape pendek: kartu tidak dipaksa di tengah */
+@media (max-height: 520px) and (orientation: landscape) {
+    main > section > div { align-items: flex-start; }
+}

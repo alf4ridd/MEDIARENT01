@@ -1,0 +1,95 @@
+/* =====================================================================
+   mobile-admin.css - Perbaikan HP & tablet untuk panel ADMIN
+   Simpan di: public/css/mobile-admin.css
+   Dimuat PALING AKHIR di resources/views/admin/layout.blade.php
+   (tanpa @layer, jadi otomatis menang atas CSS panel yang ada di @layer admin)
+   ===================================================================== */
+
+/* 1. TABLET & HP (<= 900px) */
+@media (max-width: 900px) {
+    html, body { max-width: 100%; }
+    .main {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0;
+        overflow-x: clip;
+    }
+
+    /* Sidebar = laci (dibuka lewat tombol menu, class .open dipasang script layout) */
+    .sidebar {
+        position: fixed; top: 0; bottom: 0; left: 0;
+        width: min(86vw, 300px);
+        height: 100dvh;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        visibility: hidden;
+        z-index: 45;
+    }
+    .sidebar.open { transform: none; visibility: visible; }
+    .overlay { z-index: 40; }
+
+    .menu-btn { display: grid !important; place-items: center; flex: none; width: 44px; height: 44px; }
+    .side-toggle { display: none !important; }
+
+    .topbar { gap: 8px; padding: 8px 12px; }
+    .topbar .crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topbar .me { flex: none; }
+
+    .content { padding: 14px 12px 24px; max-width: 100%; }
+    .content > * { max-width: 100%; min-width: 0; }
+
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .card-head h2 { min-width: 0; }
+
+    .head { gap: 10px; }
+    .head h1 { font-size: 1.4rem; line-height: 1.25; }
+
+    /* Tabel: geser ke samping, tidak melebarkan halaman */
+    .content .card:has(table), .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .content table { min-width: 560px; }
+    .content .card:has(table) .card-head { position: sticky; left: 0; }
+
+    .list .item { flex-wrap: wrap; gap: 8px; }
+    .list .item .who { min-width: 0; flex: 1 1 200px; }
+    .list .item .who > div { min-width: 0; }
+    .reminder { align-items: flex-start; }
+    .avail .row { display: flex; justify-content: space-between; gap: 8px; }
+
+    .to-top { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* 2. HP (<= 640px) */
+@media (max-width: 640px) {
+    .content { padding: 12px 10px 22px; }
+    .stats { gap: 10px; }
+    .stat { padding: 14px; gap: 12px; }
+    .stat strong { font-size: 1.6rem; }
+    .grid2 { gap: 12px; }
+
+    .lc-legend { gap: 14px; }
+    .lc-tip { font-size: .74rem; padding: 6px 10px; }
+
+    /* iOS tidak memperbesar halaman saat kolom diketuk bila font >= 16px */
+    .content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+    .content select,
+    .content textarea { font-size: 16px; min-height: 44px; max-width: 100%; }
+    .content .btn { min-height: 42px; }
+
+    .notif { max-width: calc(100vw - 24px); }
+    .toasts { left: 12px; right: 12px; width: auto; }
+}
+
+/* 3. HP KECIL (<= 420px) */
+@media (max-width: 420px) {
+    .stats { grid-template-columns: minmax(0, 1fr); }
+    .head h1 { font-size: 1.25rem; }
+    .topbar .live { padding: 4px 8px; }
+}
+
+/* 4. Layar sentuh */
+@media (hover: none) and (pointer: coarse) {
+    .sidebar .nav a, .nav-parent { min-height: 46px; }
+    .bell { width: 44px; height: 44px; }
+}
