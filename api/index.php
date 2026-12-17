@@ -21,41 +21,30 @@ foreach ($bawaan as $k => $v) {
     $_ENV[$k] = $_SERVER[$k] = $v;
 }
 
-function aman($teks) {
-    foreach (['DB_PASSWORD', 'APP_KEY'] as $k) {
-        if (getenv($k)) $teks = str_replace(getenv($k), '***', $teks);
-    }
-    return $teks;
-}
+require __DIR__.'/../vendor/autoload.php';
 
-$cek = ($_GET['cek'] ?? '') === 'mediarent123';
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
-if ($cek) {
-    header('Content-Type: text/plain');
-    register_shutdown_function(function () {
-        $e = error_get_last();
-        if ($e) echo aman("\nTERAKHIR: {$e['message']} @ {$e['file']}:{$e['line']}");
-    });
-}
-
-try {
-    require __DIR__.'/../vendor/autoload.php';
-    $app = require __DIR__.'/../bootstrap/app.php';
-
-    if (! $cek) {
-        $app->handleRequest(Request::capture());
-        return;
-    }
-
+// SEMENTARA: diagnosa error
+if (($_GET['cek'] ?? '') === 'cekerror456') {
     $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-    $response = $kernel->handle(Request::create('/', 'GET'));
-    echo 'Status halaman: '.$response->getStatusCode()."\n";
+    $response = $kernel->handle(Request::capture());
 
-    if (! empty($response->exception)) {
-        $e = $response->exception;
-        echo aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine());
+    $teks = 'Status: '.$response->getStatusCode()."\n";
+
+    if ($e = $response->exception ?? null) {
+        $teks .= get_class($e).': '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine();
     }
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo $cek ? aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine()) : 'Server error';
+
+    foreach (['DB_PASSWORD', 'APP_KEY', 'GOOGLE_CLIENT_SECRET', 'MAIL_PASSWORD'] as $k) {
+        if ($rahasia = getenv($k)) {
+            $teks = str_replace($rahasia, '***', $teks);
+        }
+    }
+
+    header('Content-Type: text/plain', true, 200);
+    echo $teks;
+    return;
 }
+
+$app->handleRequest(Request::capture());
