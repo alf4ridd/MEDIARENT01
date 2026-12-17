@@ -1,44 +1,50 @@
 <?php
 
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
-        health: '/up',
-    )
-    ->withMiddleware(function (Middleware $middleware): void {
-        // Supaya HTTPS terbaca benar di Vercel
-        $middleware->trustProxies(at: '*');
+define('LARAVEL_START', microtime(true));
 
-        $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
-        ]);
-    })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        // SEMENTARA: hapus setelah error ketemu
-        $exceptions->render(function (\Throwable $e, Request $request) {
-            if ($request->query('cek') !== 'cekerror456') {
-                return null;
-            }
+// Di Vercel hanya folder /tmp yang bisa ditulis
+$bawaan = [
+    'VIEW_COMPILED_PATH' => '/tmp',
+    'APP_CONFIG_CACHE' => '/tmp/config.php',
+    'APP_EVENTS_CACHE' => '/tmp/events.php',
+    'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+    'APP_ROUTES_CACHE' => '/tmp/routes.php',
+    'APP_SERVICES_CACHE' => '/tmp/services.php',
+    'LOG_CHANNEL' => 'stderr',
+    'SESSION_DRIVER' => 'cookie',
+];
 
-            $teks = get_class($e).': '.$e->getMessage()
-                .' @ '.$e->getFile().':'.$e->getLine();
+foreach ($bawaan as $k => $v) {
+    putenv("$k=$v");
+    $_ENV[$k] = $_SERVER[$k] = $v;
+}
 
-            foreach (['DB_PASSWORD', 'APP_KEY', 'GOOGLE_CLIENT_SECRET', 'MAIL_PASSWORD'] as $k) {
-                if ($rahasia = getenv($k)) {
-                    $teks = str_replace($rahasia, '***', $teks);
-                }
-            }
+require __DIR__.'/../vendor/autoload.php';
 
-            return response($teks, 500, ['Content-Type' => 'text/plain']);
-        });
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
-    })->create();
+// SEMENTARA: diagnosa error
+if (($_GET['cek'] ?? '') === 'cekerror456') {
+    $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+    $response = $kernel->handle(Request::capture());
+
+    $teks = 'Status: '.$response->getStatusCode()."\n";
+
+    if ($e = $response->exception ?? null) {
+        $teks .= get_class($e).': '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine();
+    }
+
+    foreach (['DB_PASSWORD', 'APP_KEY', 'GOOGLE_CLIENT_SECRET', 'MAIL_PASSWORD'] as $k) {
+        if ($rahasia = getenv($k)) {
+            $teks = str_replace($rahasia, '***', $teks);
+        }
+    }
+
+    header('Content-Type: text/plain', true, 200);
+    echo $teks;
+    return;
+}
+
+$app->handleRequest(Request::capture());
