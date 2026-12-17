@@ -4,13 +4,26 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-function nilai($k) {
-    return getenv($k) ?: ($_ENV[$k] ?? $_SERVER[$k] ?? '');
+// Di Vercel hanya folder /tmp yang bisa ditulis
+$bawaan = [
+    'VIEW_COMPILED_PATH' => '/tmp',
+    'APP_CONFIG_CACHE' => '/tmp/config.php',
+    'APP_EVENTS_CACHE' => '/tmp/events.php',
+    'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+    'APP_ROUTES_CACHE' => '/tmp/routes.php',
+    'APP_SERVICES_CACHE' => '/tmp/services.php',
+    'LOG_CHANNEL' => 'stderr',
+    'SESSION_DRIVER' => 'cookie',
+];
+
+foreach ($bawaan as $k => $v) {
+    putenv("$k=$v");
+    $_ENV[$k] = $_SERVER[$k] = $v;
 }
 
 function aman($teks) {
     foreach (['DB_PASSWORD', 'APP_KEY'] as $k) {
-        if (nilai($k)) $teks = str_replace(nilai($k), '***', $teks);
+        if (getenv($k)) $teks = str_replace(getenv($k), '***', $teks);
     }
     return $teks;
 }
@@ -19,13 +32,10 @@ $cek = ($_GET['cek'] ?? '') === 'mediarent123';
 
 if ($cek) {
     header('Content-Type: text/plain');
-    echo 'PHP: '.PHP_VERSION."\n";
-    echo 'pdo_pgsql: '.(extension_loaded('pdo_pgsql') ? 'ada' : 'TIDAK ADA')."\n";
-    echo 'vendor: '.(file_exists(__DIR__.'/../vendor/autoload.php') ? 'ada' : 'TIDAK ADA')."\n";
-    echo 'manifest: '.(file_exists(__DIR__.'/../public/build/manifest.json') ? 'ada' : 'TIDAK ADA')."\n";
-    foreach (['APP_KEY', 'DB_CONNECTION', 'DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'VIEW_COMPILED_PATH'] as $k) {
-        echo $k.': '.(nilai($k) ? 'terisi' : 'KOSONG')."\n";
-    }
+    register_shutdown_function(function () {
+        $e = error_get_last();
+        if ($e) echo aman("\nTERAKHIR: {$e['message']} @ {$e['file']}:{$e['line']}");
+    });
 }
 
 try {
@@ -43,7 +53,7 @@ try {
 
     if (! empty($response->exception)) {
         $e = $response->exception;
-        echo aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine())."\n";
+        echo aman('ERROR: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine());
     }
 } catch (Throwable $e) {
     http_response_code(500);
