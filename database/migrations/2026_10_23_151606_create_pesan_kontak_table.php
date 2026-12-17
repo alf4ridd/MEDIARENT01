@@ -6,8 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
+       public function up(): void
     {
+        if (Schema::hasTable('pesan_kontak')) {
+            return;
+        }
+
         Schema::create('pesan_kontak', function (Blueprint $table) {
             $table->id();
             $table->string('nama', 100);
@@ -21,6 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('pesan_kontak');
+        // Dikosongkan: tabel dikelola oleh migration 2026_10_23_000000
     }
 };
