@@ -20,13 +20,22 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Sementara: tulis penyebab error ke log Vercel
-        $exceptions->report(function (\Throwable $e) {
-            file_put_contents(
-                'php://stderr',
-                'DEBUG-ERROR: '.get_class($e).': '.$e->getMessage()
-                    .' @ '.$e->getFile().':'.$e->getLine()."\n"
-            );
+        // SEMENTARA: hapus setelah error ketemu
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if ($request->query('cek') !== 'cekerror456') {
+                return null;
+            }
+
+            $teks = get_class($e).': '.$e->getMessage()
+                .' @ '.$e->getFile().':'.$e->getLine();
+
+            foreach (['DB_PASSWORD', 'APP_KEY', 'GOOGLE_CLIENT_SECRET', 'MAIL_PASSWORD'] as $k) {
+                if ($rahasia = getenv($k)) {
+                    $teks = str_replace($rahasia, '***', $teks);
+                }
+            }
+
+            return response($teks, 500, ['Content-Type' => 'text/plain']);
         });
 
         $exceptions->shouldRenderJsonWhen(
